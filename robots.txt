@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vicecityspots.github.io/sitemap.xml
