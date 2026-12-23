@@ -30,8 +30,11 @@ const NEAR=[['c-spray',"Pay 'n' Spray"],['c-garage','Garage'],['c-spots','Robber
 near=ps=>NEAR.map(([c,l])=>{let m,d=1e9;pins.forEach(p=>{if(p.c!==c||ps.includes(p))return;const e=Math.hypot(p.x-ps[0].x,p.y-ps[0].y);if(e<d){d=e;m=p}});return m&&[l,m]}).filter(Boolean),
 focus=v=>wrap.classList.toggle('focus',v);
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
-function open(ps,move){pins.forEach(p=>p.b.classList.toggle('on',ps.includes(p)));const body=$('div',card);body.replaceChildren();
+// our TikToks: the cover opens the video on TikTok (their player inside the box kept failing with "too many requests", 23 Dec 2026)
+const tok=([id,t])=>{const w=el('div','tok'),b=el('a'),i=el('img'),s=el('span','',t);b.href='https://www.tiktok.com/@vicecityspots/video/'+id;b.target='_blank';b.rel='noopener';i.src='assets/img/tok/'+id+'.webp';i.alt='';i.width=72;i.height=96;s.append(el('small','','Watch on TikTok'));b.append(i,s);w.append(b);return w};
+function open(ps,move){const seen=new Set;pins.forEach(p=>p.b.classList.toggle('on',ps.includes(p)));const body=$('div',card);body.replaceChildren();
  ps.forEach(p=>{const a=el('article');a.append(el('h2','',p.n),el('p','kind '+p.c,p.l+(p.b2?', '+p.b2:'')));if(p.code)a.append(el('span','plate',p.code));a.append(el('p','',p.t));if(p.z)a.append(el('p','rough',p.z));
+  (p.v||[]).forEach(v=>{if(!seen.has(v[0])){seen.add(v[0]);a.append(tok(v))}});
   if(p.k){const r=el('p','got');(p.w||[/^c-(spots|watches|under|books|swaps|mural|flam)$/.test(p.c)?'Found it':'Done']).forEach((w,i)=>{const l=el('label'),c=el('input');c.type='checkbox';const id=ids(p)[i];c.checked=!!load(p.k)[id];c.onchange=()=>{const o=load(p.k);if(c.checked)o[id]=1;else delete o[id];save(p.k,o);show()};l.append(c,w);r.append(l)});a.append(r)}
   const h=el('a','','Open in the list');h.href=p.h;a.append(h);body.append(a)});
  const nr=near(ps),n=el('div','near');n.append(el('h3','','Nearest, in a straight line'));const u=el('ul');nr.forEach(([l,p])=>{const i=el('li'),b=el('button','',p.n.startsWith(l+', ')?p.n.slice(l.length+2):p.n);b.type='button';b.onclick=()=>goto(p);i.append(el('span','',l),b);u.append(i)});n.append(u);
